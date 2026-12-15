@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de personal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --fondo: #f4f0fb; --panel: #3b1f5e; --acento: #7b4bc4; --oro: #d9c2ff; --texto: #241a33; }
+    * { box-sizing: border-box; }
+    body { font-family: Outfit, "Segoe UI", sans-serif; margin: 0; background: var(--fondo); color: var(--texto); display: grid; grid-template-columns: 360px 1fr; min-height: 100vh; }
+    header, form { grid-column: 1; background: var(--panel); color: #fff; }
+    body > header { padding: 32px 28px 8px; }
+    main { display: contents; }
+    h1 { margin: 0; font-size: 28px; color: var(--oro); }
+    form { grid-row: 2 / span 2; display: flex; flex-direction: column; gap: 12px; padding: 16px 28px 32px; }
+    label { display: block; margin-bottom: 4px; font-size: 14px; }
+    input, select { width: 100%; height: 40px; padding: 6px 10px; font: inherit; color: var(--texto); background: #fff; border: 0; border-bottom: 3px solid var(--acento); border-radius: 4px; }
+    input:focus, select:focus, button:focus-visible { outline: 3px solid var(--oro); }
+    button { margin-top: 8px; padding: 13px; border: 0; border-radius: 6px; background: var(--oro); color: var(--panel); font: inherit; font-weight: 700; cursor: pointer; }
+    .contenido { grid-column: 2; grid-row: 1 / span 3; padding: 32px; }
+    h2 { margin: 0 0 20px; color: var(--panel); font-size: 24px; }
+    .mensaje { padding: 14px 18px; border-radius: 6px; font-weight: 500; }
+    .ok { background: #d8f3e3; color: #146c43; }
+    .error { background: #fde3e3; color: #a82a2a; }
+    .fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .ficha { background: #fff; border-radius: 12px; border-top: 6px solid var(--acento); padding: 18px; box-shadow: 0 6px 18px rgba(59, 31, 94, .12); }
+    .ficha h3 { margin: 0 0 12px; font-size: 19px; overflow-wrap: anywhere; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
+    dt { color: var(--acento); font-weight: 700; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      body { display: block; }
+      form { padding-bottom: 24px; }
+      .contenido { padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Registro de personal</h1>
+  </header>
+  <main>
+
+  <form method="POST" action="/guardar">
+    <div>
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre" maxlength="100" required value="<%= datos.nombre %>" placeholder="Ej: Rosita Oleira Souza">
+    </div>
+    <div>
+      <label for="edad">Edad</label>
+      <input type="number" id="edad" name="edad" min="0" max="120" required value="<%= datos.edad %>" placeholder="Ej: 22">
+    </div>
+    <div>
+      <label for="ciudad">Ciudad</label>
+      <input type="text" id="ciudad" name="ciudad" maxlength="100" required value="<%= datos.ciudad %>" placeholder="Ej: Babahoyo">
+    </div>
+    <div>
+      <label for="telefono">Teléfono</label>
+      <input type="tel" id="telefono" name="telefono" maxlength="15" required value="<%= datos.telefono %>" placeholder="Ej: 0991234567">
+    </div>
+    <div>
+      <label for="sexo">Sexo</label>
+      <select id="sexo" name="sexo" required>
+        <option value="">-- Seleccionar --</option>
+        <option value="F" <%= datos.sexo === "F" ? "selected" : "" %>>Femenino</option>
+        <option value="M" <%= datos.sexo === "M" ? "selected" : "" %>>Masculino</option>
+      </select>
+    </div>
+    <div>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" maxlength="100" required value="<%= datos.email %>" placeholder="Ej: correo@ejemplo.com">
+    </div>
+    <div>
+      <label for="fecha_nacimiento">Fecha de Nacimiento</label>
+      <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" min="1900-01-01" required value="<%= datos.fecha_nacimiento %>">
+    </div>
+    <div>
+      <label for="salario">Salario</label>
+      <input type="number" id="salario" name="salario" min="0" max="99999999" step="0.01" required value="<%= datos.salario %>" placeholder="Ej: 1500.00">
+    </div>
+    <div>
+      <label for="profesion">Profesión</label>
+      <input type="text" id="profesion" name="profesion" maxlength="100" required value="<%= datos.profesion %>" placeholder="Ej: Ingeniero de Sistemas">
+    </div>
+    <button type="submit">Guardar</button>
+  </form>
+
+  <section class="contenido">
+  <% if (error) { %>
+    <p class="mensaje error"><%= error %></p>
+  <% } %>
+  <% if (guardado) { %>
+    <p class="mensaje ok">¡Registro guardado en MariaDB!</p>
+  <% } %>
+
+  <h2>Personas guardadas</h2>
+
+  <% if (personas.length === 0) { %>
+    <p>Todavía no hay personas guardadas.</p>
+  <% } else { %>
+    <div class="fichas">
+      <% personas.forEach(function (p) { %>
+        <article class="ficha">
+          <h3><%= p.nombre %></h3>
+          <dl>
+            <dt>Código</dt><dd><%= p.codigo %></dd>
+            <dt>Edad</dt><dd><%= p.edad %></dd>
+            <dt>Ciudad</dt><dd><%= p.ciudad %></dd>
+            <dt>Teléfono</dt><dd><%= p.telefono %></dd>
+            <dt>Sexo</dt><dd><%= p.sexo %></dd>
+            <dt>Email</dt><dd><%= p.email %></dd>
+            <dt>Fecha Nac.</dt><dd><%= p.fecha_nacimiento %></dd>
+            <dt>Salario</dt><dd><%= p.salario == null ? "" : "$" + p.salario %></dd>
+            <dt>Profesión</dt><dd><%= p.profesion %></dd>
+          </dl>
+        </article>
+      <% }); %>
+    </div>
+  <% } %>
+  </section>
+  </main>
+</body>
+</html>
